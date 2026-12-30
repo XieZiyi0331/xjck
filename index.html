@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园课评 · 课程评价与收藏分享</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:#f4f6fb;color:#1e2330;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;font-size:14px;}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;
+    padding:12px 24px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid #e8ebf3;
+  }
+  .brand{font-weight:800;font-size:18px;cursor:pointer;color:#4a5bf0;white-space:nowrap;}
+  .nav{display:flex;gap:6px;margin-left:auto;}
+  .nav-btn{border:none;background:transparent;padding:8px 14px;border-radius:10px;font-size:14px;color:#5a6178;transition:.15s;white-space:nowrap;}
+  .nav-btn:hover{background:#eef0fa;color:#3a44c4;}
+  .nav-btn.active{background:#e8ebff;color:#3a44c4;font-weight:600;}
+  .badge{display:inline-block;margin-left:6px;background:#4a5bf0;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;vertical-align:middle;}
+  .user-chip{font-size:13px;color:#5a6178;background:#f0f2fa;padding:6px 12px;border-radius:999px;white-space:nowrap;}
+
+  .main{max-width:1080px;margin:0 auto;padding:24px 20px 70px;}
+
+  /* ---------- 通用 ---------- */
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap;}
+  .page-head h1{font-size:24px;margin:0 0 4px;}
+  .muted{color:#7b8299;}
+  .small{font-size:12px;}
+
+  .btn{border:1px solid #e0e4f0;background:#fff;color:#3a4155;padding:9px 16px;border-radius:11px;font-size:14px;transition:.15s;}
+  .btn:hover{background:#f6f7fc;border-color:#cdd5ee;}
+  .btn.primary{background:#4a5bf0;border-color:#4a5bf0;color:#fff;font-weight:600;}
+  .btn.primary:hover{background:#3a4be0;}
+  .btn.ghost.on{background:#fff7e6;border-color:#ffd88a;color:#b57d00;}
+  .btn.danger{color:#d9534f;border-color:#f3c7c5;}
+
+  /* ---------- 工具栏 ---------- */
+  .toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+  .search-wrap{position:relative;flex:1;min-width:220px;}
+  .search-wrap input{width:100%;padding:11px 14px 11px 38px;border:1px solid #e0e4f0;border-radius:12px;background:#fff;outline:none;transition:.15s;}
+  .search-wrap input:focus{border-color:#8f9bff;box-shadow:0 0 0 3px rgba(74,91,240,.12);}
+  .search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.55;pointer-events:none;}
+  select{padding:11px 14px;border:1px solid #e0e4f0;border-radius:12px;background:#fff;outline:none;color:#1e2330;}
+  select:focus{border-color:#8f9bff;}
+
+  /* ---------- 课程卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+  .card{background:#fff;border:1px solid #e8ebf3;border-radius:16px;padding:18px;cursor:pointer;transition:.18s;}
+  .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(30,40,90,.08);border-color:#d6dcf5;}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .card-top h3{margin:0;font-size:16.5px;line-height:1.4;}
+  .fav-btn{border:none;background:transparent;font-size:19px;color:#c8cee0;padding:0 2px;line-height:1;transition:.15s;}
+  .fav-btn:hover{color:#ffb703;transform:scale(1.15);}
+  .fav-btn.on{color:#ffb703;}
+  .teacher{margin:6px 0 10px;font-size:13px;color:#7b8299;}
+  .card-score{display:flex;align-items:center;gap:8px;font-size:13px;}
+  .score-num{font-weight:700;color:#ffb703;}
+
+  .stars{display:inline-flex;gap:1px;}
+  .star{color:#dfe3ee;font-size:14px;line-height:1;}
+  .star.on{color:#ffb703;}
+
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .tag{font-size:11.5px;background:#f0f2fa;color:#5a6178;padding:3px 9px;border-radius:999px;}
+
+  /* ---------- 详情页 ---------- */
+  .back-btn{background:none;border:none;color:#5a6178;font-size:14px;padding:4px 0;margin-bottom:14px;}
+  .back-btn:hover{color:#4a5bf0;}
+  .hero{display:flex;justify-content:space-between;gap:20px;background:#fff;border:1px solid #e8ebf3;border-radius:18px;padding:22px;flex-wrap:wrap;}
+  .hero h1{margin:0 0 6px;font-size:24px;}
+  .hero .tags{margin-top:12px;}
+  .hero-score{text-align:center;min-width:120px;}
+  .big-score{font-size:40px;font-weight:800;color:#ffb703;line-height:1.1;}
+  .hero-actions{display:flex;gap:10px;margin:14px 0 20px;flex-wrap:wrap;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;margin-bottom:16px;}
+  .panel{background:#fff;border:1px solid #e8ebf3;border-radius:16px;padding:18px;}
+  .panel h3{margin:0 0 14px;font-size:15.5px;}
+
+  .dist-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12.5px;color:#7b8299;}
+  .dist-label{width:32px;flex:none;}
+  .dist-bar{flex:1;height:8px;background:#eef0f7;border-radius:999px;overflow:hidden;}
+  .dist-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc44d,#ffb703);border-radius:999px;transition:width .3s;}
+  .dist-num{width:24px;text-align:right;flex:none;}
+
+  .star-picker{display:flex;gap:4px;margin-bottom:12px;}
+  .pick{font-size:27px;color:#dfe3ee;cursor:pointer;transition:.12s;line-height:1;user-select:none;}
+  .pick:hover{transform:scale(1.12);}
+  .pick.on{color:#ffb703;}
+
+  textarea{width:100%;padding:12px 14px;border:1px solid #e0e4f0;border-radius:12px;resize:vertical;outline:none;line-height:1.6;}
+  textarea:focus{border-color:#8f9bff;box-shadow:0 0 0 3px rgba(74,91,240,.12);}
+  .form-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;}
+
+  /* ---------- 评价 ---------- */
+  .review{padding:16px 0;border-bottom:1px solid #f0f2f8;}
+  .review:last-child{border-bottom:none;padding-bottom:0;}
+  .review:first-child{padding-top:0;}
+  .review-head{display:flex;align-items:center;gap:10px;}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#8f9bff,#4a5bf0);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex:none;}
+  .review-meta{display:flex;flex-direction:column;line-height:1.35;min-width:0;}
+  .review-meta strong{font-size:14px;}
+  .review-stars{margin-left:auto;flex:none;}
+  .review-body{margin:10px 0 8px;font-size:14.5px;color:#3a4155;white-space:pre-wrap;word-break:break-word;}
+  .review-foot{display:flex;gap:14px;align-items:center;}
+  .like-btn{border:none;background:#f4f6fb;color:#7b8299;border-radius:999px;padding:4px 12px;font-size:12.5px;transition:.15s;}
+  .like-btn:hover{background:#e9edfb;color:#4a5bf0;}
+  .like-btn.on{background:#e8ebff;color:#4a5bf0;font-weight:600;}
+  .link-btn{border:none;background:none;font-size:12.5px;color:#7b8299;padding:4px 0;}
+  .link-btn.danger:hover{color:#d9534f;}
+
+  /* ---------- 空态 / Toast / 弹窗 ---------- */
+  .empty{padding:40px 20px;text-align:center;color:#9aa2b8;font-size:14px;grid-column:1/-1;}
+  .empty.big{padding:70px 20px;}
+  .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:#1e2330;color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:200;pointer-events:none;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .modal-mask{position:fixed;inset:0;background:rgba(20,25,45,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:150;}
+  .modal{background:#fff;border-radius:18px;padding:22px;width:min(520px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(20,25,45,.25);}
+  .modal h3{margin:0 0 16px;font-size:17px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;color:#5a6178;margin-bottom:6px;}
+  .field input{width:100%;padding:10px 13px;border:1px solid #e0e4f0;border-radius:11px;outline:none;}
+  .field input:focus{border-color:#8f9bff;box-shadow:0 0 0 3px rgba(74,91,240,.12);}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+  .share-text{background:#f7f8fc;border:1px solid #e8ebf3;border-radius:12px;padding:14px;font-size:13.5px;white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.75;color:#3a4155;font-family:inherit;}
+
+  /* ---------- 响应式 ---------- */
+  @media(max-width:760px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media(max-width:640px){
+    .topbar{flex-wrap:wrap;padding:10px 14px;gap:8px;}
+    .nav{order:3;width:100%;margin-left:0;justify-content:space-between;}
+    .user-chip{margin-left:auto;}
+    .main{padding:16px 14px 50px;}
+    .hero{padding:16px;}
+    .big-score{font-size:32px;}
+    .page-head h1{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+   校园课评 —— 纯前端课程评价 / 收藏 / 分享
+   数据持久化：localStorage
+   ========================================================= */
+
+const LS_KEY = 'campus_course_reviews_v1';
+const DEPARTMENTS = ['计算机学院','数学学院','物理学院','外国语学院','马克思主义学院','心理学系','经济管理学院','其他'];
+const DAY = 86400000;
+
+/* ---------------- 工具函数 ---------------- */
+function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtDate(ts){
+  const d = new Date(ts), now = Date.now(), diff = now - d.getTime();
+  if(diff < 60000) return '刚刚';
+  if(diff < 3600000) return Math.floor(diff/60000) + '分钟前';
+  if(diff < 86400000) return Math.floor(diff/3600000) + '小时前';
+  if(diff < 7*DAY) return Math.floor(diff/DAY) + '天前';
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function starsHtml(rating){
+  const r = Math.round(Number(rating) || 0);
+  let h = '<span class="stars">';
+  for(let i=1;i<=5;i++) h += `<span class="star ${i<=r?'on':''}">★</span>`;
+  return h + '</span>';
+}
+
+/* ---------------- 示例数据 ---------------- */
+function seedData(){
+  const now = Date.now();
+  const courses = [
+    {id:'c1', name:'高等数学（上）', teacher:'张伟', dept:'数学学院', credit:4, tags:['基础必修','作业多','给分还行'], createdAt: now-42*DAY},
+    {id:'c2', name:'线性代数', teacher:'李娜', dept:'数学学院', credit:3, tags:['基础必修','考试偏难'], createdAt: now-40*DAY},
+    {id:'c3', name:'大学物理', teacher:'王强', dept:'物理学院', credit:4, tags:['实验多','硬核','板书清晰'], createdAt: now-38*DAY},
+    {id:'c4', name:'数据结构', teacher:'陈静', dept:'计算机学院', credit:4, tags:['专业必修','代码量大','收获大'], createdAt: now-35*DAY},
+    {id:'c5', name:'操作系统', teacher:'刘洋', dept:'计算机学院', credit:3, tags:['专业必修','硬核','大作业'], createdAt: now-30*DAY},
+    {id:'c6', name:'中国近现代史纲要', teacher:'赵敏', dept:'马克思主义学院', credit:2, tags:['公共课','轻松','给分好'], createdAt: now-28*DAY},
+    {id:'c7', name:'大学英语（三）', teacher:'孙丽', dept:'外国语学院', credit:3, tags:['公共课','口语多','互动多'], createdAt: now-25*DAY},
+    {id:'c8', name:'心理学导论', teacher:'周涛', dept:'心理学系', credit:2, tags:['通识选修','有趣','给分好'], createdAt: now-20*DAY}
+  ];
+  const R = (id, courseId, author, rating, content, days, likes) => ({
+    id, courseId, authorId:'seed_'+id, author, rating, content,
+    createdAt: now - days*DAY, likes: likes||0, likedBy:[]
+  });
+  const reviews = [
+    R('r1','c1','李小明',4,'老师讲得很细，板书工整。作业每周一次，量有点大但都是课后原题改编。期中期末都考证明题，复习要下功夫。',12,8),
+    R('r2','c1','王小花',3,'内容多进度快，跟不上就很痛苦。给分中规中矩，平时分占比不高。',9,3),
+    R('r3','c1','赵大牛',5,'张老师答疑特别耐心！晚上答疑教室人都挤满了，他还是会一个个讲到懂。',6,12),
+    R('r4','c2','李小明',4,'计算量大，考试题不难但时间紧。老师会划重点，考前那节课必去。',10,5),
+    R('r5','c2','孙二娘',3,'讲得比较快，教材用得不多。作业本交上去基本不批改，靠自己对照答案。',7,2),
+    R('r6','c3','王小花',4,'实验课占分不少，报告要手写。理论部分讲得清楚，物理基础弱的同学建议提前预习。',11,6),
+    R('r7','c3','周星星',5,'王老师的板书是一绝，推导过程一步不落。期末有道大题就是课上讲过的原题。',8,9),
+    R('r8','c4','陈小美',5,'陈静老师 yyds！作业是 OJ 题，每周 3 道，做完真的会写代码了。给分也良心。',9,15),
+    R('r9','c4','刘二狗',4,'内容扎实，就是课程设计有点占时间，最后两周基本泡在机房。',6,7),
+    R('r10','c4','李小明',4,'建议有 C 语言基础再来，否则前面链表那块会懵。',4,4),
+    R('r11','c5','陈小美',3,'刘洋老师讲得很硬核，考试也硬核。不过大作业认真做完，简历上确实能写点东西。',8,6),
+    R('r12','c5','赵大牛',4,'实验要做 4 个，最后一个比较难。给分看期末，平时分基本人人都满。',5,3),
+    R('r13','c6','孙二娘',5,'轻松愉快，老师讲得有意思。平时作业线上提交，期末开卷，背一背就能拿高分。',10,11),
+    R('r14','c6','周星星',4,'课堂会放视频，不点名。想水可以选，想学东西也能学到。',7,5),
+    R('r15','c7','王小花',4,'孙老师口语课会一直点人对话，社恐慎入。但一个学期下来口语确实有进步。',9,4),
+    R('r16','c8','李小明',5,'周涛老师的课像听故事会，讲了很多有趣的实验。期末写一篇小论文，给分很高。',6,13),
+    R('r17','c8','陈小美',4,'通识水课天花板，很轻松，偶尔会布置一点阅读作业。',3,6)
+  ];
+  return { user:{ id:'u_local_1', name:'同学A' }, courses, reviews, favorites:['c4','c8'] };
+}
+
+/* ---------------- 数据规范化 / 读写 ---------------- */
+function normalize(d){
+  const src = (d && typeof d === 'object') ? d : {};
+  return {
+    user: (src.user && src.user.name)
+      ? { id: src.user.id || uid('u'), name: String(src.user.name) }
+      : { id: uid('u'), name: '同学A' },
+    courses: Array.isArray(src.courses) ? src.courses.map(c => ({
+      id: c.id || uid('c'),
+      name: c.name || '未命名课程',
+      teacher: c.teacher || '未知教师',
+      dept: c.dept || '其他',
+      credit: Number(c.credit) || 0,
+      tags: Array.isArray(c.tags) ? c.tags : [],
+      createdAt: c.createdAt || Date.now()
+    })) : [],
+    reviews: Array.isArray(src.reviews) ? src.reviews.map(r => ({
+      id: r.id || uid('r'),
+      courseId: r.courseId,
+      authorId: r.authorId || 'seed',
+      author: r.author || '匿名同学',
+      rating: Math.min(5, Math.max(1, Number(r.rating) || 1)),
+      content: r.content || '',
+      createdAt: r.createdAt || Date.now(),
+      likes: Array.isArray(r.likedBy) ? r.likedBy.length : (Number(r.likes) || 0),
+      likedBy: Array.isArray(r.likedBy) ? r.likedBy : []
+    })) : [],
+    favorites: Array.isArray(src.favorites) ? src.favorites : []
+  };
+}
+
+function persist(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(db)); }
+  catch(e){ console.warn('本地存储写入失败', e); }
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) return normalize(JSON.parse(raw));
+  } catch(e){ console.warn('本地数据读取失败，将使用示例数据', e); }
+  const s = normalize(seedData());
+  try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch(e){}
+  return s;
+}
+
+let db = load();
+
+/* ---------------- 界面状态 ---------------- */
+const ui = {
+  view: 'home',        // home | course | favs | mine
+  courseId: null,
+  q: '',
+  dept: 'all',
+  sort: 'default',
+  pendingRating: 0
+};
+
+/* ---------------- 统计 ---------------- */
+function courseStats(id){
+  const rs = db.reviews.filter(r => r.courseId === id);
+  const count = rs.length;
+  const avg = count ? rs.reduce((s, r) => s + r.rating, 0) / count : 0;
+  const dist = [0,0,0,0,0];
+  rs.forEach(r => { dist[Math.min(5, Math.max(1, r.rating)) - 1]++; });
+  return { avg, count, dist };
+}
+
+/* =========================================================
+   视图渲染
+   ========================================================= */
+function topbarHtml(){
+  const favCount = db.favorites.length;
+  return `<header class="topbar">
+    <div class="brand" data-action="go" data-view="home">🎓 校园课评</div>
+    <nav class="nav">
+      <button class="nav-btn ${ui.view==='home'?'active':''}" data-action="go" data-view="home">课程广场</button>
+      <button class="nav-btn ${ui.view==='favs'?'active':''}" data-action="go" data-view="favs">我的收藏${favCount?`<span class="badge">${favCount}</span>`:''}</button>
+      <button class="nav-btn ${ui.view==='mine'?'active':''}" data-action="go" data-view="mine">我的</button>
+    </nav>
+    <div class="user-chip">👤 ${esc(db.user.name)}</div>
+  </header>`;
+}
+
+function cardHtml(c){
+  const fav = db.favorites.includes(c.id);
+  const st = c.st || courseStats(c.id);
+  return `<article class="card" data-action="open-course" data-id="${c.id}">
+    <div class="card-top">
+      <h3>${esc(c.name)}</h3>
+      <button class="fav-btn ${fav?'on':''}" data-action="toggle-fav" data-id="${c.id}" title="${fav?'取消收藏':'收藏'}">${fav?'★':'☆'}</button>
+    </div>
+    <p class="teacher">${esc(c.teacher)} · ${esc(c.dept)} · ${c.credit} 学分</p>
+    <div class="card-score">
+      ${starsHtml(st.avg)}
+      <span class="score-num">${st.count ? st.avg.toFixed(1) : '暂无'}</span>
+      <span class="muted">${st.count} 条评价</span>
+    </div>
+    <div class="tags">${(c.tags||[]).slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+  </article>`;
+}
+
+function courseCardsHtml(){
+  if(!db.courses.length){
+    return `<div class="empty big">还没有任何课程，点击右上角「+ 添加课程」开始吧～</div>`;
+  }
+  let list = db.courses.slice();
+  const q = ui.q.trim().toLowerCase();
+  if(q){
+    list = list.filter(c =>
+      [c.name, c.teacher, c.dept, (c.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)
+    );
+  }
+  if(ui.dept !== 'all') list = list.filter(c => c.dept === ui.dept);
+
+  const withStats = list.map(c => ({ ...c, st: courseStats(c.id) }));
+  if(ui.sort === 'rating') withStats.sort((a,b) => b.st.avg - a.st.avg);
+  else if(ui.sort === 'reviews') withStats.sort((a,b) => b.st.count - a.st.count);
+  else if(ui.sort === 'name') withStats.sort((a,b) => a.name.localeCompare(b.name, 'zh'));
+
+  if(!withStats.length) return `<div class="empty big">没有找到匹配的课程，换个关键词试试～</div>`;
+  return withStats.map(cardHtml).join('');
+}
+
+function homeHtml(){
+  let depts = ['all', ...new Set(db.courses.map(c => c.dept))];
+  if(!depts.includes(ui.dept)) ui.dept = 'all';
+
+  return `
+  <div class="page-head">
+    <div>
+      <h1>课程评价广场</h1>
+      <p class="muted" style="margin:0">共 ${db.courses.length} 门课程 · ${db.reviews.length} 条评价 · 数据保存在你的浏览器本地</p>
+    </div>
+    <button class="btn primary" data-action="open-add-course">+ 添加课程</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" placeholder="搜索课程名、老师、院系、标签…" value="${esc(ui.q)}" autocomplete="off">
+    </div>
+    <select id="deptSelect">
+      ${depts.map(d => `<option value="${esc(d)}" ${ui.dept===d?'selected':''}>${d==='all'?'全部院系':esc(d)}</option>`).join('')}
+    </select>
+    <select id="sortSelect">
+      <option value="default" ${ui.sort==='default'?'selected':''}>默认排序</option>
+      <option value="rating" ${ui.sort==='rating'?'selected':''}>评分最高</option>
+      <option value="reviews" ${ui.sort==='reviews'?'selected':''}>评价最多</option>
+      <option value="name" ${ui.sort==='name'?'selected':''}>按名称</option>
+    </select>
+  </div>
+
+  <div id="courseGrid" class="grid">${courseCardsHtml()}</div>`;
+}
+
+function reviewItemHtml(r){
+  const liked = (r.likedBy || []).includes(db.user.id);
+  const isMine = r.authorId === db.user.id;
+  return `<article class="review">
+    <div class="review-head">
+      <div class="avatar">${esc((r.author || '?').slice(0,1))}</div>
+      <div class="review-meta">
+        <strong>${esc(r.author)}${isMine?' <span class="muted small">（我）</span>':''}</strong>
+        <span class="muted small">${fmtDate(r.createdAt)}</span>
+      </div>
+      <div class="review-stars">${starsHtml(r.rating)}</div>
+    </div>
+    <p class="review-body">${esc(r.content)}</p>
+    <div class="review-foot">
+      <button class="like-btn ${liked?'on':''}" data-action="like-review" data-id="${r.id}">👍 ${r.likes||0}</button>
+      ${isMine ? `<button class="link-btn danger" data-action="delete-review" data-id="${r.id}">删除</button>` : ''}
+    </div>
+  </article>`;
+}
+
+function courseHtml(){
+  const c = db.courses.find(x => x.id === ui.courseId);
+  if(!c) return `<div class="empty big">课程不存在或已被删除</div>`;
+
+  const st = courseStats(c.id);
+  const fav = db.favorites.includes(c.id);
+  const reviews = db.reviews.filter(r => r.courseId === c.id).sort((a,b) => b.createdAt - a.createdAt);
+
+  const distBars = [5,4,3,2,1].map(n => {
+    const cnt = st.dist[n-1];
+    const pct = st.count ? (cnt / st.count * 100) : 0;
+    return `<div class="dist-row">
+      <span class="dist-label">${n} 星</span>
+      <div class="dist-bar"><i style="width:${pct}%"></i></div>
+      <span class="dist-num">${cnt}</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <button class="back-btn" data-action="back">← 返回课程列表</button>
+
+  <section class="hero">
+    <div class="hero-main">
+      <h1>${esc(c.name)}</h1>
+      <p class="muted" style="margin:0">${esc(c.teacher)} · ${esc(c.dept)} · ${c.credit} 学分</p>
+      <div class="tags">${(c.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    </div>
+    <div class="hero-score">
+      <div class="big-score">${st.count ? st.avg.toFixed(1) : '—'}</div>
+      ${starsHtml(st.avg)}
+      <div class="muted small">${st.count} 条评价</div>
+    </div>
+  </section>
+
+  <div class="hero-actions">
+    <button class="btn ghost ${fav?'on':''}" data-action="toggle-fav" data-id="${c.id}">${fav?'★ 已收藏':'☆ 收藏'}</button>
+    <button class="btn ghost" data-action="share-course" data-id="${c.id}">🔗 分享这门课</button>
+  </div>
+
+  <div class="two-col">
+    <section class="panel">
+      <h3>评分分布</h3>
+      ${st.count ? distBars : '<div class="empty">还没有评分数据</div>'}
+    </section>
+
+    <section class="panel">
+      <h3>写评价</h3>
+      <form data-form="review" autocomplete="off">
+        <div class="star-picker" id="starPicker">
+          ${[1,2,3,4,5].map(i => `<span class="pick ${i<=ui.pendingRating?'on':''}" data-action="pick-star" data-value="${i}">★</span>`).join('')}
+        </div>
+        <textarea id="reviewContent" rows="4" maxlength="600" placeholder="说说这门课的作业量、考试难度、给分情况，帮学弟学妹少走弯路…"></textarea>
+        <div class="form-foot">
+          <span class="muted small">以「${esc(db.user.name)}」的身份发布</span>
+          <button type="submit" class="btn primary">发布评价</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h3>全部评价（${reviews.length}）</h3>
+    <div class="review-list">
+      ${reviews.length ? reviews.map(reviewItemHtml).join('') : '<div class="empty">还没有评价，来写下第一条吧～</div>'}
+    </div>
+  </section>`;
+}
+
+function favsHtml(){
+  const list = db.courses
+    .filter(c => db.favorites.includes(c.id))
+    .map(c => ({ ...c, st: courseStats(c.id) }));
+
+  return `
+  <div class="page-head">
+    <div>
+      <h1>我的收藏</h1>
+      <p class="muted" style="margin:0">共收藏 ${list.length} 门课程</p>
+    </div>
+  </div>
+  ${list.length
+    ? `<div class="grid">${list.map(cardHtml).join('')}</div>`
+    : `<div class="empty big">还没有收藏任何课程<br><br><button class="btn primary" data-action="go" data-view="home">去课程广场逛逛</button></div>`}`;
+}
+
+function mineHtml(){
+  const mine = db.reviews
+    .filter(r => r.authorId === db.user.id)
+    .sort((a,b) => b.createdAt - a.createdAt);
+
+  const mineList = mine.length ? mine.map(r => {
+    const c = db.courses.find(x => x.id === r.courseId);
+    return `<article class="review">
+      <div class="review-head">
+        <div class="avatar">${esc((r.author||'?').slice(0,1))}</div>
+        <div class="review-meta">
+          <strong>${esc(c ? c.name : '已删除的课程')}</strong>
+          <span class="muted small">${fmtDate(r.createdAt)}</span>
+        </div>
+        <div class="review-stars">${starsHtml(r.rating)}</div>
+      </div>
+      <p class="review-body">${esc(r.content)}</p>
+      <div class="review-foot">
+        <button class="like-btn ${(r.likedBy||[]).includes(db.user.id)?'on':''}" data-action="like-review" data-id="${r.id}">👍 ${r.likes||0}</button>
+        <button class="link-btn danger" data-action="delete-review" data-id="${r.id}">删除</button>
+      </div>
+    </article>`;
+  }).join('') : '<div class="empty">你还没有发表过评价</div>';
+
+  return `
+  <div class="page-head">
+    <div>
+      <h1>我的</h1>
+      <p class="muted" style="margin:0">本地数据 · 共 ${db.courses.length} 门课程 / ${db.reviews.length} 条评价</p>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-bottom:16px">
+    <h3>个人资料</h3>
+    <div class="field" style="max-width:320px">
+      <label>我的昵称</label>
+      <input id="nicknameInput" value="${esc(db.user.name)}" maxlength="16" placeholder="输入昵称">
+    </div>
+    <button class="btn primary" data-action="save-name">保存昵称</button>
+  </section>
+
+  <section class="panel" style="margin-bottom:16px">
+    <h3>我发表的评价（${mine.length}）</h3>
+    <div class="review-list">${mineList}</div>
+  </section>
+
+  <section class="panel">
+    <h3>数据管理</h3>
+    <p class="muted small" style="margin-top:0">所有数据都保存在当前浏览器的 localStorage 中，清空浏览器数据会丢失，建议定期导出备份。</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" data-action="export">⬇ 导出数据</button>
+      <button class="btn" data-action="import">⬆ 导入数据</button>
+      <button class="btn danger" data-action="reset">重置为示例数据</button>
+    </div>
+  </section>`;
+}
+
+/* ---------------- 渲染入口 ---------------- */
+function render(opts){
+  opts = opts || {};
+  const y = window.scrollY;
+  const app = document.getElementById('app');
+
+  let body = '';
+  if(ui.view === 'home')        body = homeHtml();
+  else if(ui.view === 'course') body = courseHtml();
+  else if(ui.view === 'favs')   body = favsHtml();
+  else                          body = mineHtml();
+
+  app.innerHTML = topbarHtml() + `<main class="main">${body}</main>`;
+
+  if(opts.keepScroll) window.scrollTo(0, y);
+  else window.scrollTo(0, 0);
+}
+
+/* ---------------- 局部更新 ---------------- */
+function updateGrid(){
+  const g = document.getElementById('courseGrid');
+  if(g) g.innerHTML = courseCardsHtml();
+}
+
+function updateStarPicker(){
+  document.querySelectorAll('#starPicker .pick').forEach(s => {
+    s.classList.toggle('on', Number(s.dataset.value) <= ui.pendingRating);
+  });
+}
+
+/* =========================================================
+   业务操作
+   ========================================================= */
+function toggleFav(id){
+  const i = db.favorites.indexOf(id);
+  if(i >= 0){ db.favorites.splice(i, 1); toast('已取消收藏'); }
+  else { db.favorites.push(id); toast('已加入收藏 ★'); }
+  persist();
+}
+
+function toggleLike(rid){
+  const r = db.reviews.find(x => x.id === rid);
+  if(!r) return;
+  r.likedBy = r.likedBy || [];
+  const i = r.likedBy.indexOf(db.user.id);
+  if(i >= 0) r.likedBy.splice(i, 1);
+  else r.likedBy.push(db.user.id);
+  r.likes = r.likedBy.length;
+  persist();
+}
+
+function deleteReview(rid){
+  if(!confirm('确定要删除这条评价吗？删除后无法恢复。')) return;
+  db.reviews = db.reviews.filter(r => r.id !== rid);
+  persist();
+  render({ keepScroll: true });
+  toast('评价已删除');
+}
+
+function submitReview(){
+  const cid = ui.courseId;
+  const contentEl = document.getElementById('reviewContent');
+  const content = contentEl ? contentEl.value.trim() : '';
+
+  if(!ui.pendingRating){ toast('请先点击星星选择评分'); return; }
+  if(!content){ toast('请写一点评价内容吧'); return; }
+  if(content.length > 600){ toast('评价内容不要超过 600 字'); return; }
+
+  db.reviews.push({
+    id: uid('r'),
+    courseId: cid,
+    authorId: db.user.id,
+    author: db.user.name,
+    rating: ui.pendingRating,
+    content,
+    createdAt: Date.now(),
+    likes: 0,
+    likedBy: []
+  });
+  persist();
+  ui.pendingRating = 0;
+  render({ keepScroll: true });
+  toast('评价已发布 🎉');
+}
+
+function submitCourse(){
+  const name = document.getElementById('fName').value.trim();
+  if(!name){ toast('请填写课程名称'); return; }
+
+  const teacher = document.getElementById('fTeacher').value.trim() || '未知教师';
+  const dept = document.getElementById('fDept').value.trim() || '其他';
+  const credit = Number(document.getElementById('fCredit').value) || 0;
+  const tags = document.getElementById('fTags').value
+    .split(/[,，\s]+/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+
+  db.courses.push({
+    id: uid('c'), name, teacher, dept, credit, tags, createdAt: Date.now()
+  });
+  persist();
+  closeModal();
+  ui.view = 'home';
+  ui.courseId = null;
+  render();
+  toast('课程已添加 ✅');
+}
+
+function saveName(){
+  const input = document.getElementById('nicknameInput');
+  const v = input.value.trim();
+  if(!v){ toast('昵称不能为空'); return; }
+  db.user.name = v;
+  db.reviews.forEach(r => { if(r.authorId === db.user.id) r.author = v; });
+  persist();
+  render({ keepScroll: true });
+  toast('昵称已更新');
+}
+
+/* ---------------- 分享 ---------------- */
+function buildShareText(id){
+  const c = db.courses.find(x => x.id === id);
+  if(!c) return '';
+  const st = courseStats(id);
+  const top = db.reviews
+    .filter(r => r.courseId === id)
+    .sort((a,b) => (b.likes||0) - (a.likes||0))[0];
+
+  const lines = [
+    `📚 ${c.name}`,
+    `👨‍🏫 ${c.teacher} · ${c.dept} · ${c.credit} 学分`,
+    `⭐ 综合评分 ${st.count ? st.avg.toFixed(1) + '/5' : '暂无'}（${st.count} 条评价）`
+  ];
+  if(c.tags && c.tags.length) lines.push(`🏷 ${c.tags.join(' / ')}`);
+  if(top){
+    const txt = top.content.length > 70 ? top.content.slice(0, 70) + '…' : top.content;
+    lines.push(`💬 ${top.author}：${txt}`);
+  }
+  lines.push('—— 来自「校园课评」');
+  return lines.join('\n');
+}
+
+function openShare(id){
+  const text = buildShareText(id);
+  openModal(`
+    <h3>分享这门课</h3>
+    <pre class="share-text" id="shareText">${esc(text)}</pre>
+    <div class="modal-foot">
+      <button class="btn" data-action="close-modal">关闭</button>
+      <button class="btn primary" data-action="copy-share">复制文本</button>
+    </div>
+  `);
+}
+
+async function copyText(text){
+  try {
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    throw new Error('clipboard unavailable');
+  } catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch(err){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+}
+
+/* ---------------- 弹窗 ---------------- */
+function openModal(inner){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `<div class="modal-mask"><div class="modal">${inner}</div></div>`;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(){
+  document.getElementById('modalRoot').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+function openAddCourse(){
+  openModal(`
+    <h3>添加课程</h3>
+    <form data-form="course" autocomplete="off">
+      <div class="field">
+        <label>课程名称 *</label>
+        <input id="fName" placeholder="例如：编译原理" maxlength="40">
+      </div>
+      <div class="field">
+        <label>任课教师</label>
+        <input id="fTeacher" placeholder="例如：陈静" maxlength="20">
+      </div>
+      <div class="field">
+        <label>院系</label>
+        <input id="fDept" list="deptList" placeholder="选择或输入院系">
+        <datalist id="deptList">
+          ${DEPARTMENTS.map(d => `<option value="${esc(d)}"></option>`).join('')}
+        </datalist>
+      </div>
+      <div class="field">
+        <label>学分</label>
+        <input id="fCredit" type="number" min="0" max="10" step="0.5" value="3">
+      </div>
+      <div class="field">
+        <label>标签（用逗号或空格分隔，最多 6 个）</label>
+        <input id="fTags" placeholder="例如：专业课, 给分好, 作业多">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-action="close-modal">取消</button>
+        <button type="submit" class="btn primary">添加课程</button>
+      </div>
+    </form>
+  `);
+}
+
+/* ---------------- 导入导出 / 重置 ---------------- */
+function exportData(){
+  try {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `campus-courses-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('数据已导出 ⬇');
+  } catch(e){
+    toast('导出失败');
+  }
+}
+
+function importData(){
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = () => {
+    const file = input.files && input.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if(!parsed || !Array.isArray(parsed.courses)) throw new Error('bad format');
+        db = normalize(parsed);
+        persist();
+        ui.view = 'home';
+        ui.courseId = null;
+        render();
+        toast('导入成功 ✅');
+      } catch(err){
+        toast('导入失败：文件格式不正确');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function resetData(){
+  if(!confirm('确定要清空当前所有数据并恢复为示例数据吗？此操作不可撤销。')) return;
+  db = normalize(seedData());
+  persist();
+  ui.view = 'home';
+  ui.courseId = null;
+  ui.dept = 'all';
+  ui.q = '';
+  ui.sort = 'default';
+  render();
+  toast('已重置为示例数据');
+}
+
+/* ---------------- Toast ---------------- */
+let toastTimer = null;
+function toast(msg){
+  let t = document.querySelector('.toast');
+  if(!t){
+    t = document.createElement('div');
+    t.className = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* =========================================================
+   事件绑定（全部用事件委托，避免重渲染后失效）
+   ========================================================= */
+document.addEventListener('click', function(e){
+  // 点击遮罩关闭弹窗
+  if(e.target.classList && e.target.classList.contains('modal-mask')){
+    closeModal();
+    return;
+  }
+
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+
+  switch(action){
+    case 'go':
+      ui.view = el.dataset.view;
+      ui.courseId = null;
+      render();
+      break;
+
+    case 'open-course':
+      ui.view = 'course';
+      ui.courseId = id;
+      ui.pendingRating = 0;
+      render();
+      break;
+
+    case 'back':
+      ui.view = 'home';
+      ui.courseId = null;
+      render();
+      break;
+
+    case 'toggle-fav':
+      toggleFav(id);
+      render({ keepScroll: true });
+      break;
+
+    case 'share-course':
+      openShare(id);
+      break;
+
+    case 'pick-star':
+      ui.pendingRating = Number(el.dataset.value);
+      updateStarPicker();
+      break;
+
+    case 'like-review':
+      toggleLike(id);
+      render({ keepScroll: true });
+      break;
+
+    case 'delete-review':
+      deleteReview(id);
+      break;
+
+    case 'open-add-course':
+      openAddCourse();
+      break;
+
+    case 'close-modal':
+      closeModal();
+      break;
+
+    case 'copy-share': {
+      const node = document.getElementById('shareText');
+      const text = node ? node.textContent : '';
+      copyText(text).then(ok => toast(ok ? '已复制到剪贴板 ✅' : '复制失败，请手动选择文本复制'));
+      break;
+    }
+
+    case 'save-name':
+      saveName();
+      break;
+
+    case 'export':
+      exportData();
+      break;
+
+    case 'import':
+      importData();
+      break;
+
+    case 'reset':
+      resetData();
+      break;
+  }
+});
+
+/* 搜索 / 筛选 / 排序（只更新列表，不重建输入框，避免失焦） */
+document.addEventListener('input', function(e){
+  if(e.target.id === 'searchInput'){
+    ui.q = e.target.value;
+    updateGrid();
+  }
+});
+
+document.addEventListener('change', function(e){
+  if(e.target.id === 'deptSelect'){
+    ui.dept = e.target.value;
+    updateGrid();
+  } else if(e.target.id === 'sortSelect'){
+    ui.sort = e.target.value;
+    updateGrid();
+  }
+});
+
+/* 表单提交 */
+document.addEventListener('submit', function(e){
+  const form = e.target;
+  if(!form.dataset || !form.dataset.form) return;
+  e.preventDefault();
+  if(form.dataset.form === 'review') submitReview();
+  else if(form.dataset.form === 'course') submitCourse();
+});
+
+/* ESC 关闭弹窗 */
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeModal();
+});
+
+/* =========================================================
+   启动
+   ========================================================= */
+render();
+</script>
+</body>
+</html>
